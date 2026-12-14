@@ -1,0 +1,45 @@
+# AFA — full stack: mock replica + engine API + web.
+#
+#   docker compose up --build
+#
+# Everything runs against the synthetic replica. The engine's scope allow-list is
+# pinned to the `replica` service host, so the agent cannot reach anything else.
+# Set ANTHROPIC_API_KEY in a .env beside this file to use real LLM reasoning;
+# with no key the agent uses its deterministic offline planner.
+
+services:
+  replica:
+    build: ./engine
+    command: uvicorn afa.replica.app:app --host 0.0.0.0 --port 8001
+    ports:
+      - "8001:8001"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8001/health')"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+
+  engine:
+    build: ./engine
+    command: uvicorn afa.api.app:app --host 0.0.0.0 --port 8000
+    ports:
+      - "8000:8000"
+    environment:
+      AFA_REPLICA_BASE_URL: http://replica:8001
+      AFA_LLM_PROVIDER: ${AFA_LLM_PROVIDER:-none}
+      AFA_LLM_MODEL: ${AFA_LLM_MODEL:-claude-opus-4-8}
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+      AFA_AUDIT_DIR: /app/audit
+    depends_on:
+      replica:
+        condition: service_healthy
+
+  web:
+    build: ./web
+    ports:
+      - "3000:3000"
+    environment:
+      # The browser calls the engine on the host-published port.
+      NEXT_PUBLIC_ENGINE_URL: ${NEXT_PUBLIC_ENGINE_URL:-http://localhost:8000}
+    depends_on:
+      - engine

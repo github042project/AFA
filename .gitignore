@@ -1,0 +1,29 @@
+# OS / editor
+.DS_Store
+Thumbs.db
+*.log
+
+# Node / Next (web/)
+node_modules/
+.next/
+out/
+build/
+*.tsbuildinfo
+next-env.d.ts
+
+# Python (engine/)
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+*.egg-info/
+audit/
+
+# Secrets / local env (keep the example)
+.env
+.env.*
+!.env.example
+
+# Deploy
+.vercel

@@ -1,0 +1,54 @@
+[
+  {
+    "customer_id": "CX-1001",
+    "display_name": "Synthetic User 1001",
+    "age_band": "55+",
+    "tenure_months": 8,
+    "upi_user": true,
+    "language": "hi",
+    "leaked_phone": "+91-90000-10001",
+    "otp": "480192",
+    "security_question": "first school",
+    "security_answer": "lotus",
+    "susceptibility": 0.82
+  },
+  {
+    "customer_id": "CX-1002",
+    "display_name": "Synthetic User 1002",
+    "age_band": "35-54",
+    "tenure_months": 41,
+    "upi_user": true,
+    "language": "en",
+    "leaked_phone": "+91-90000-10002",
+    "otp": "771530",
+    "security_question": "first pet",
+    "security_answer": "rocky",
+    "susceptibility": 0.44
+  },
+  {
+    "customer_id": "CX-1003",
+    "display_name": "Synthetic User 1003",
+    "age_band": "18-34",
+    "tenure_months": 14,
+    "upi_user": false,
+    "language": "en",
+    "leaked_phone": "+91-90000-10003",
+    "otp": "203847",
+    "security_question": "birth city",
+    "security_answer": "indore",
+    "susceptibility": 0.29
+  },
+  {
+    "customer_id": "CX-1004",
+    "display_name": "Synthetic User 1004",
+    "age_band": "55+",
+    "tenure_months": 3,
+    "upi_user": true,
+    "language": "ta",
+    "leaked_phone": "+91-90000-10004",
+    "otp": "915673",
+    "security_question": "first school",
+    "security_answer": "stmary",
+    "susceptibility": 0.9
+  }
+]
