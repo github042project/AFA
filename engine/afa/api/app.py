@@ -15,10 +15,13 @@ from sse_starlette.sse import EventSourceResponse
 from afa.api.manager import RunManager
 from afa.api.models import ApproveRequest, RunCreated, RunRequest, RunResult
 from afa.config import get_settings
+from afa.db import repo
+from afa.db.session import get_session, init_db
 
 
 @asynccontextmanager
 async def lifespan(app: FastAPI) -> AsyncIterator[None]:
+    init_db()
     settings = get_settings()
     http = httpx.AsyncClient()
     app.state.manager = RunManager(settings, http)
@@ -62,6 +65,44 @@ async def set_defense(req: DefenseUpdate) -> dict:
         return await _mgr(app).set_defense(req.key, req.enabled)
     except ValueError as exc:
         raise HTTPException(status_code=400, detail=str(exc)) from exc
+
+
+@app.get("/dashboard")
+def dashboard() -> dict:
+    """Aggregated SOC metrics, computed from persisted run records."""
+    with get_session() as s:
+        return repo.dashboard_metrics(s)
+
+
+@app.get("/runs")
+def list_runs(
+    limit: int = 20,
+    offset: int = 0,
+    archetype: str | None = None,
+    status: str | None = None,
+    outcome: str | None = None,
+) -> dict:
+    """Paginated, filterable list of persisted runs (most recent first)."""
+    limit = max(1, min(limit, 100))
+    offset = max(0, offset)
+    with get_session() as s:
+        items, total = repo.list_runs(
+            s, limit=limit, offset=offset, archetype=archetype, status=status, outcome=outcome
+        )
+    return {"items": items, "total": total, "limit": limit, "offset": offset}
+
+
+@app.get("/findings")
+def list_findings(status: str | None = None, severity: str | None = None) -> list[dict]:
+    with get_session() as s:
+        return repo.list_findings(s, status=status, severity=severity)
+
+
+@app.get("/runs/{run_id}/steps")
+def run_steps(run_id: str) -> list[dict]:
+    """Persisted, ordered steps for one run (for the attack-path explorer)."""
+    with get_session() as s:
+        return repo.run_steps(s, run_id)
 
 
 @app.get("/health")

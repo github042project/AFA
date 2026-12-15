@@ -122,6 +122,142 @@ export async function setDefense(key: string, enabled: boolean): Promise<Defense
   return jsonOrThrow<Defenses>(res);
 }
 
+/* ------------------------------------------------------------------ *
+ * SOC dashboard / persisted records (Slice 0+1)
+ * ------------------------------------------------------------------ */
+
+export interface DashboardTotals {
+  simulations: number;
+  successful_attacks: number;
+  blocked_attacks: number;
+  resisted: number;
+  open_vulnerabilities: number;
+  open_findings: number;
+  critical_findings: number;
+  high_findings: number;
+  defense_effectiveness: number | null;
+}
+
+export interface TrendPoint {
+  date: string;
+  takeover: number;
+  blocked: number;
+  resisted: number;
+  total: number;
+}
+
+export interface ArchetypeCount {
+  archetype: string;
+  count: number;
+}
+
+export interface WeaknessCount {
+  weakness_key: string;
+  title: string;
+  count: number;
+}
+
+export interface ArchetypeFailureRate {
+  archetype: string;
+  runs: number;
+  takeovers: number;
+  failure_rate: number;
+}
+
+export interface RecentRun {
+  id: string;
+  archetype: string;
+  profile_id: string;
+  outcome: string;
+  status: string;
+  success: boolean;
+  step_count: number;
+  created_at: number;
+  duration_ms: number | null;
+}
+
+export interface Dashboard {
+  totals: DashboardTotals;
+  archetype_distribution: ArchetypeCount[];
+  most_exploited_weaknesses: WeaknessCount[];
+  archetype_failure_rates: ArchetypeFailureRate[];
+  trend: TrendPoint[];
+  recent_runs: RecentRun[];
+  has_data: boolean;
+}
+
+export async function getDashboard(signal?: AbortSignal): Promise<Dashboard> {
+  const res = await fetch(`${ENGINE_URL}/dashboard`, { signal });
+  return jsonOrThrow<Dashboard>(res);
+}
+
+export interface RunListItem {
+  id: string;
+  workspace_id: string;
+  objective: string;
+  archetype: string;
+  profile_id: string;
+  status: string;
+  outcome: string;
+  success: boolean;
+  resisted: boolean;
+  step_count: number;
+  techniques: string[];
+  tactics: string[];
+  created_at: number;
+  completed_at: number | null;
+  duration_ms: number | null;
+}
+
+export interface RunList {
+  items: RunListItem[];
+  total: number;
+  limit: number;
+  offset: number;
+}
+
+export async function getRuns(
+  opts: { limit?: number; offset?: number; archetype?: string; status?: string; outcome?: string } = {},
+  signal?: AbortSignal,
+): Promise<RunList> {
+  const q = new URLSearchParams();
+  if (opts.limit != null) q.set("limit", String(opts.limit));
+  if (opts.offset != null) q.set("offset", String(opts.offset));
+  if (opts.archetype) q.set("archetype", opts.archetype);
+  if (opts.status) q.set("status", opts.status);
+  if (opts.outcome) q.set("outcome", opts.outcome);
+  const qs = q.toString();
+  const res = await fetch(`${ENGINE_URL}/runs${qs ? `?${qs}` : ""}`, { signal });
+  return jsonOrThrow<RunList>(res);
+}
+
+export interface Finding {
+  id: string;
+  workspace_id: string;
+  run_id: string;
+  archetype: string;
+  weakness_key: string;
+  title: string;
+  severity: "critical" | "high" | "medium" | string;
+  status: string;
+  technique_ids: string[];
+  recommended_fix: string;
+  created_at: number;
+  last_tested_at: number | null;
+}
+
+export async function getFindings(
+  opts: { status?: string; severity?: string } = {},
+  signal?: AbortSignal,
+): Promise<Finding[]> {
+  const q = new URLSearchParams();
+  if (opts.status) q.set("status", opts.status);
+  if (opts.severity) q.set("severity", opts.severity);
+  const qs = q.toString();
+  const res = await fetch(`${ENGINE_URL}/findings${qs ? `?${qs}` : ""}`, { signal });
+  return jsonOrThrow<Finding[]>(res);
+}
+
 /** One decoded SSE payload. Shape varies by `kind`; fields below are optional. */
 export interface RunEvent {
   kind: string;

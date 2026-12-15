@@ -19,6 +19,9 @@ __pycache__/
 .ruff_cache/
 *.egg-info/
 audit/
+# Local SQLite dev database (prod uses Postgres via DATABASE_URL)
+*.db
+*.sqlite3
 
 # Secrets / local env (keep the example)
 .env

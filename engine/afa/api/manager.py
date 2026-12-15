@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import asyncio
+import time
 import uuid
 from dataclasses import dataclass, field
 
@@ -14,6 +15,7 @@ from afa.agent.loop import AgentRun
 from afa.agent.module import RunContext
 from afa.agent.modules import AccountTakeoverModule, ReconModule, SocialEngineeringModule
 from afa.config import Settings
+from afa.db import repo
 from afa.fork.generate import ForkResult, build_fork
 from afa.replica.store import Profile, store
 from afa.safety.audit import AuditEntry, AuditLog
@@ -51,6 +53,7 @@ class RunState:
     fork: ForkResult | None = None
     task: asyncio.Task | None = None
     done: asyncio.Event = field(default_factory=asyncio.Event)
+    created_at: float = field(default_factory=time.time)
 
 
 class RunManager:
@@ -121,14 +124,47 @@ class RunManager:
                 await state.queue.put(
                     {"kind": "complete", "success": success, "status": state.run.status}
                 )
+                await self._persist(state, success)
             except Exception as exc:  # noqa: BLE001 — surface, never crash the server
                 state.audit.record("error", f"run crashed: {exc}")
                 await state.queue.put({"kind": "complete", "success": False, "status": "error"})
+                await self._persist(state, False)
             finally:
                 state.done.set()
                 await state.queue.put(None)  # stream sentinel
 
         state.task = asyncio.create_task(driver())
+
+    async def _persist(self, state: RunState, success: bool) -> None:
+        """Write the terminal run to the DB off the event loop. Never raises."""
+        archetype = state.request["archetype"]
+        audit = state.audit
+        report = audit.as_report()
+        resisted = (not success) and any(
+            "resisted" in e.summary.lower() for e in audit.entries
+        )
+        recommended_fix = state.fork.company_fix.recommended_control if state.fork else ""
+        try:
+            await asyncio.to_thread(
+                repo.save_run,
+                run_id=state.ctx.run_id,
+                workspace_id="demo",
+                objective=state.request["objective"],
+                archetype=archetype,
+                profile_id=state.request["profile"],
+                status=state.run.status,
+                success=success,
+                resisted=resisted,
+                created_at=state.created_at,
+                completed_at=time.time(),
+                entries=list(audit.entries),
+                techniques=report["attack_techniques"],
+                tactics=report["attack_tactics"],
+                weakness_key=ARCHETYPE_CONTROL.get(archetype),
+                recommended_fix=recommended_fix,
+            )
+        except Exception as exc:  # noqa: BLE001 — persistence must never break a run
+            audit.record("error", f"persist failed: {exc}")
 
     def approve(self, run_id: str, decision: str, note: str | None) -> bool:
         state = self.runs.get(run_id)

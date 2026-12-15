@@ -1,0 +1,148 @@
+/** Dependency-free SVG charts for the SOC dashboard — SSR-safe, themed off the
+ *  CSS color tokens so they match the rest of AFA. */
+import type { TrendPoint } from "@/lib/engine";
+
+export function Legend({ items }: { items: { label: string; color: string }[] }) {
+  return (
+    <div className="flex flex-wrap gap-3">
+      {items.map((i) => (
+        <span
+          key={i.label}
+          className="inline-flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-wide text-muted"
+        >
+          <span className="inline-block h-2 w-2 rounded-sm" style={{ background: i.color }} />
+          {i.label}
+        </span>
+      ))}
+    </div>
+  );
+}
+
+/** 14-day stacked-column trend of run outcomes. */
+export function TrendChart({ data }: { data: TrendPoint[] }) {
+  const W = 560;
+  const H = 150;
+  const pad = 8;
+  const n = Math.max(1, data.length);
+  const max = Math.max(1, ...data.map((d) => d.total));
+  const bw = (W - pad * 2) / n;
+  const barW = Math.min(bw * 0.6, 22);
+  const scale = (v: number) => ((H - 24) * v) / max;
+
+  return (
+    <svg viewBox={`0 0 ${W} ${H}`} className="h-40 w-full" preserveAspectRatio="none" role="img">
+      <line x1={pad} y1={H - 18} x2={W - pad} y2={H - 18} stroke="var(--line)" strokeWidth={1} />
+      {data.map((d, i) => {
+        const x = pad + i * bw + (bw - barW) / 2;
+        let y = H - 18;
+        const segs = [
+          { v: d.blocked, c: "var(--def)" },
+          { v: d.resisted, c: "var(--safe)" },
+          { v: d.takeover, c: "var(--atk)" },
+        ];
+        return (
+          <g key={d.date}>
+            <title>{`${d.date}: ${d.total} run(s)`}</title>
+            {segs.map((s, si) => {
+              const h = scale(s.v);
+              if (h <= 0) return null;
+              y -= h;
+              return (
+                <rect key={si} x={x} y={y} width={barW} height={h} rx={1.5} fill={s.c} opacity={0.9} />
+              );
+            })}
+          </g>
+        );
+      })}
+    </svg>
+  );
+}
+
+/** Donut with a legend/value column beside it. */
+export function Donut({
+  segments,
+  centerValue,
+  centerLabel,
+}: {
+  segments: { label: string; value: number; color: string }[];
+  centerValue?: string | number;
+  centerLabel?: string;
+}) {
+  const total = segments.reduce((a, s) => a + s.value, 0);
+  const R = 42;
+  const C = 2 * Math.PI * R;
+  const stroke = 16;
+  let offset = 0;
+
+  return (
+    <div className="flex items-center gap-4">
+      <svg viewBox="0 0 110 110" className="h-28 w-28 shrink-0 -rotate-90" role="img">
+        <circle cx="55" cy="55" r={R} fill="none" stroke="var(--line)" strokeWidth={stroke} />
+        {total > 0 &&
+          segments.map((s) => {
+            const len = (s.value / total) * C;
+            const el = (
+              <circle
+                key={s.label}
+                cx="55"
+                cy="55"
+                r={R}
+                fill="none"
+                stroke={s.color}
+                strokeWidth={stroke}
+                strokeDasharray={`${len} ${C - len}`}
+                strokeDashoffset={-offset}
+              />
+            );
+            offset += len;
+            return el;
+          })}
+      </svg>
+      <div className="min-w-0">
+        {centerValue != null ? (
+          <div className="text-2xl font-semibold tabular-nums">{centerValue}</div>
+        ) : null}
+        {centerLabel ? <div className="text-xs text-muted">{centerLabel}</div> : null}
+        <ul className="mt-2 space-y-1">
+          {segments.map((s) => (
+            <li key={s.label} className="flex items-center gap-2 text-xs">
+              <span className="inline-block h-2.5 w-2.5 rounded-sm" style={{ background: s.color }} />
+              <span className="text-text">{s.label}</span>
+              <span className="ml-auto tabular-nums text-muted">{s.value}</span>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </div>
+  );
+}
+
+/** Horizontal bar list for distributions (archetypes, weaknesses, …). */
+export function BarList({
+  items,
+  color = "var(--def)",
+}: {
+  items: { label: string; value: number }[];
+  color?: string;
+}) {
+  if (items.length === 0) return <p className="text-sm text-muted">No data yet.</p>;
+  const max = Math.max(1, ...items.map((i) => i.value));
+  return (
+    <ul className="space-y-2.5">
+      {items.map((it) => (
+        <li key={it.label} className="grid grid-cols-[120px_1fr_auto] items-center gap-3">
+          <span className="truncate text-sm text-text" title={it.label}>
+            {it.label}
+          </span>
+          <span className="h-2 rounded-full bg-white/5">
+            <span
+              className="block h-2 rounded-full"
+              style={{ width: `${(it.value / max) * 100}%`, background: color }}
+            />
+          </span>
+          <span className="tabular-nums text-xs text-muted">{it.value}</span>
+        </li>
+      ))}
+    </ul>
+  );
+}

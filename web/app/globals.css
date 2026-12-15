@@ -13,6 +13,7 @@
   --atk: #ff3b5c; /* attacker red */
   --def: #22d3ee; /* defender cyan */
   --safe: #34d399; /* safe green */
+  --warn: #f59e0b; /* high-severity amber */
   --blue: #3b82f6;
   --text: #eaf1fa;
   --muted: #909cb2;
@@ -30,6 +31,7 @@
   --color-atk: var(--atk);
   --color-def: var(--def);
   --color-safe: var(--safe);
+  --color-warn: var(--warn);
   --color-blue: var(--blue);
   --color-text: var(--text);
   --color-muted: var(--muted);

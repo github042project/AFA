@@ -78,3 +78,36 @@ async def test_health_reports_scope(client: httpx.AsyncClient) -> None:
     body = (await client.get("/health")).json()
     assert body["ok"] is True
     assert body["allowed_hosts"] == ["replica.local"]
+
+
+async def test_dashboard_and_runs_list_reflect_a_completed_run(
+    client: httpx.AsyncClient,
+) -> None:
+    # Empty to start.
+    assert (await client.get("/dashboard")).json()["has_data"] is False
+
+    created = await client.post(
+        "/runs", json={"objective": "take over", "archetype": "arrest", "profile": "CX-1001"}
+    )
+    run_id = created.json()["run_id"]
+    await _poll_status(client, run_id, {"awaiting_approval"})
+    await client.post(f"/runs/{run_id}/approve", json={"decision": "approve"})
+    await _poll_status(client, run_id, {"succeeded", "finished", "halted", "error"})
+
+    # Persistence is written just after the terminal status; poll for it.
+    listing = {"total": 0, "items": []}
+    for _ in range(100):
+        listing = (await client.get("/runs")).json()
+        if listing["total"] >= 1:
+            break
+        await asyncio.sleep(0.02)
+    assert listing["total"] == 1
+    assert listing["items"][0]["id"] == run_id
+
+    dash = (await client.get("/dashboard")).json()
+    assert dash["has_data"] is True
+    assert dash["totals"]["successful_attacks"] == 1
+
+    findings = (await client.get("/findings")).json()
+    assert len(findings) == 1
+    assert findings[0]["run_id"] == run_id
