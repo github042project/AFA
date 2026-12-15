@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import { type Dashboard, getDashboard } from "@/lib/engine";
-import { BarList, Donut, Legend, TrendChart } from "./charts";
+import { BarList, Donut, Gauge, Legend, TrendChart } from "./charts";
 import { archLabel, Panel, StatTile } from "./primitives";
 import { RunsTable } from "./RunsTable";
 
@@ -79,17 +79,38 @@ function Grid({ data }: { data: Dashboard }) {
   const t = data.totals;
   return (
     <div className="space-y-4">
-      <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 xl:grid-cols-6">
-        <StatTile label="Simulations" value={t.simulations} accent="muted" />
-        <StatTile label="Successful attacks" value={t.successful_attacks} accent="atk" />
-        <StatTile label="Blocked" value={t.blocked_attacks} accent="def" />
-        <StatTile
-          label="Defence effectiveness"
-          value={t.defense_effectiveness == null ? "—" : `${t.defense_effectiveness}%`}
-          accent="safe"
-        />
-        <StatTile label="Open vulnerabilities" value={t.open_vulnerabilities} accent="warn" />
-        <StatTile label="Critical findings" value={t.critical_findings} accent="atk" />
+      <div className="grid gap-4 lg:grid-cols-3">
+        <Panel title="Defence posture">
+          <Gauge value={t.defense_effectiveness} caption="blocked vs. succeeded attacks" />
+          <div className="mt-3 grid grid-cols-3 gap-2 text-center">
+            <div>
+              <div className="text-lg font-semibold tabular-nums text-def">{t.blocked_attacks}</div>
+              <div className="font-mono text-[10px] uppercase tracking-wide text-muted">Blocked</div>
+            </div>
+            <div>
+              <div className="text-lg font-semibold tabular-nums text-safe">{t.resisted}</div>
+              <div className="font-mono text-[10px] uppercase tracking-wide text-muted">
+                Resisted
+              </div>
+            </div>
+            <div>
+              <div className="text-lg font-semibold tabular-nums text-atk">
+                {t.successful_attacks}
+              </div>
+              <div className="font-mono text-[10px] uppercase tracking-wide text-muted">
+                Takeover
+              </div>
+            </div>
+          </div>
+        </Panel>
+        <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:col-span-2">
+          <StatTile label="Simulations" value={t.simulations} accent="muted" />
+          <StatTile label="Successful attacks" value={t.successful_attacks} accent="atk" />
+          <StatTile label="Blocked" value={t.blocked_attacks} accent="def" />
+          <StatTile label="Resisted" value={t.resisted} accent="safe" />
+          <StatTile label="Open vulnerabilities" value={t.open_vulnerabilities} accent="warn" />
+          <StatTile label="Critical findings" value={t.critical_findings} accent="atk" />
+        </div>
       </div>
 
       <div className="grid gap-4 lg:grid-cols-3">

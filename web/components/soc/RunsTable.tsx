@@ -19,7 +19,10 @@ export function RunsTable({ runs }: { runs: RecentRun[] }) {
         </thead>
         <tbody>
           {runs.map((r) => (
-            <tr key={r.id} className="border-t border-line/60">
+            <tr
+              key={r.id}
+              className="border-t border-line/60 transition-colors hover:bg-white/[0.04]"
+            >
               <td className="py-2 pr-3 text-text">{archLabel(r.archetype)}</td>
               <td className="py-2 pr-3 font-mono text-xs text-muted">{r.profile_id}</td>
               <td className="py-2 pr-3">

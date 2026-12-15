@@ -46,7 +46,7 @@ export function StatTile({
   accent?: Accent;
 }) {
   return (
-    <div className="glass rounded-2xl p-4">
+    <div className="glass-card hover-lift rounded-2xl p-4">
       <div className="font-mono text-[11px] uppercase tracking-wider text-muted">{label}</div>
       <div className={`mt-1 text-[28px] font-semibold tabular-nums leading-none ${TEXT[accent]}`}>
         {value}
@@ -68,7 +68,7 @@ export function Panel({
   className?: string;
 }) {
   return (
-    <section className={`glass rounded-2xl p-4 ${className}`}>
+    <section className={`glass-card hover-lift rounded-2xl p-4 ${className}`}>
       <header className="mb-3 flex items-center justify-between gap-3">
         <h2 className="font-mono text-[11px] uppercase tracking-wider text-muted">{title}</h2>
         {action}

@@ -19,7 +19,7 @@ const NAV: { href: string; label: string; icon: () => ReactNode }[] = [
 export default function SocShell({ children }: { children: ReactNode }) {
   const pathname = usePathname() ?? "";
   return (
-    <div className="relative z-[1] flex min-h-svh">
+    <div className="soc-surface relative z-[1] flex min-h-svh">
       <aside className="sticky top-0 flex h-svh w-[68px] shrink-0 flex-col items-center gap-1.5 border-r border-line bg-[rgba(7,10,16,.6)] py-4 backdrop-blur-[3px]">
         <Link href="/app" aria-label="AFA SOC home" className="mb-3 grid h-9 w-9 place-items-center">
           <span className="pulse-dot h-2.5 w-2.5 rounded-full bg-atk" />
