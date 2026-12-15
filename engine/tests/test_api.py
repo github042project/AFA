@@ -111,3 +111,16 @@ async def test_dashboard_and_runs_list_reflect_a_completed_run(
     findings = (await client.get("/findings")).json()
     assert len(findings) == 1
     assert findings[0]["run_id"] == run_id
+
+    # Durable run record (attack-path explorer / audit view).
+    record = {}
+    for _ in range(100):
+        resp = await client.get(f"/runs/{run_id}/record")
+        if resp.status_code == 200:
+            record = resp.json()
+            break
+        await asyncio.sleep(0.02)
+    assert record["run"]["id"] == run_id
+    assert len(record["steps"]) >= 6
+    assert record["steps"][0]["seq"] == 0
+    assert (await client.get("/runs/run_missing/record")).status_code == 404

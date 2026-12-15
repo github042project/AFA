@@ -129,19 +129,36 @@ def list_runs(
     archetype: str | None = None,
     status: str | None = None,
     outcome: str | None = None,
+    q: str | None = None,
+    created_after: float | None = None,
+    created_before: float | None = None,
 ) -> tuple[list[dict], int]:
-    stmt = select(Run)
-    if archetype:
-        stmt = stmt.where(Run.archetype == archetype)
-    if status:
-        stmt = stmt.where(Run.status == status)
-    if outcome:
-        stmt = stmt.where(Run.outcome == outcome)
-    rows = s.exec(stmt).all()
+    ql = q.lower().strip() if q else None
+
+    def keep(r: Run) -> bool:
+        if archetype and r.archetype != archetype:
+            return False
+        if status and r.status != status:
+            return False
+        if outcome and r.outcome != outcome:
+            return False
+        if created_after is not None and r.created_at < created_after:
+            return False
+        if created_before is not None and r.created_at > created_before:
+            return False
+        haystack = f"{r.id} {r.objective} {r.profile_id} {r.archetype} {r.outcome}".lower()
+        return not (ql and ql not in haystack)
+
+    rows = [r for r in s.exec(select(Run)).all() if keep(r)]
     rows.sort(key=lambda r: r.created_at, reverse=True)
     total = len(rows)
     page = rows[offset : offset + limit]
     return [r.model_dump() for r in page], total
+
+
+def get_run(s: Session, run_id: str) -> dict | None:
+    r = s.get(Run, run_id)
+    return r.model_dump() if r else None
 
 
 def list_findings(

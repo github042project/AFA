@@ -18,7 +18,9 @@ __pycache__/
 .pytest_cache/
 .ruff_cache/
 *.egg-info/
-audit/
+# Engine audit-log output only (anchored so it never matches app routes like web/app/app/audit/)
+/audit/
+/engine/audit/
 # Local SQLite dev database (prod uses Postgres via DATABASE_URL)
 *.db
 *.sqlite3

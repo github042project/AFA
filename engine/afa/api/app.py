@@ -81,13 +81,24 @@ def list_runs(
     archetype: str | None = None,
     status: str | None = None,
     outcome: str | None = None,
+    q: str | None = None,
+    created_after: float | None = None,
+    created_before: float | None = None,
 ) -> dict:
     """Paginated, filterable list of persisted runs (most recent first)."""
     limit = max(1, min(limit, 100))
     offset = max(0, offset)
     with get_session() as s:
         items, total = repo.list_runs(
-            s, limit=limit, offset=offset, archetype=archetype, status=status, outcome=outcome
+            s,
+            limit=limit,
+            offset=offset,
+            archetype=archetype,
+            status=status,
+            outcome=outcome,
+            q=q,
+            created_after=created_after,
+            created_before=created_before,
         )
     return {"items": items, "total": total, "limit": limit, "offset": offset}
 
@@ -103,6 +114,17 @@ def run_steps(run_id: str) -> list[dict]:
     """Persisted, ordered steps for one run (for the attack-path explorer)."""
     with get_session() as s:
         return repo.run_steps(s, run_id)
+
+
+@app.get("/runs/{run_id}/record")
+def run_record(run_id: str) -> dict:
+    """Durable run detail + ordered steps (attack-path explorer + audit view)."""
+    with get_session() as s:
+        run = repo.get_run(s, run_id)
+        if run is None:
+            raise HTTPException(status_code=404, detail="unknown run")
+        steps = repo.run_steps(s, run_id)
+    return {"run": run, "steps": steps}
 
 
 @app.get("/health")

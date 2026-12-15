@@ -113,3 +113,33 @@ export function SeverityChip({ severity }: { severity: string }) {
     </span>
   );
 }
+
+const KIND: Record<string, { label: string; color: string }> = {
+  decision: { label: "Decision", color: "var(--blue)" },
+  prompt: { label: "Plan", color: "var(--muted)" },
+  action: { label: "Action", color: "var(--def)" },
+  observation: { label: "Observation", color: "var(--safe)" },
+  gate: { label: "Human gate", color: "var(--warn)" },
+  fork: { label: "Dual-Fork", color: "var(--safe)" },
+  error: { label: "Error", color: "var(--atk)" },
+};
+
+export function kindMeta(kind: string): { label: string; color: string } {
+  return KIND[kind] ?? { label: kind, color: "var(--muted)" };
+}
+
+export function KindBadge({ kind }: { kind: string }) {
+  const m = kindMeta(kind);
+  return (
+    <span className="inline-flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-wide text-muted">
+      <span className="inline-block h-2 w-2 rounded-full" style={{ background: m.color }} />
+      {m.label}
+    </span>
+  );
+}
+
+/** The agent module a step belongs to, parsed from its "[module] …" prefix. */
+export function stepModule(summary: string): string | null {
+  const m = summary.match(/^\[([a-z_]+)\]/);
+  return m ? m[1] : null;
+}

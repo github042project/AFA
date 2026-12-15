@@ -82,6 +82,25 @@ async def test_dashboard_metrics_aggregate_outcomes(manager) -> None:
     assert any(d["archetype"] == "arrest" for d in m["archetype_distribution"])
 
 
+async def test_run_record_and_search_filters(manager) -> None:
+    r1 = await _run(manager, "arrest", "CX-1001")
+    await _run(manager, "sim", "CX-1002")
+    with get_session() as s:
+        rec = repo.get_run(s, r1["run_id"])
+        assert rec is not None
+        assert rec["archetype"] == "arrest"
+        assert len(repo.run_steps(s, r1["run_id"])) >= 6
+
+        # free-text search matches the archetype of the sim run only
+        items, total = repo.list_runs(s, q="sim")
+        assert total == 1
+        assert items[0]["archetype"] == "sim"
+
+        # outcome filter catches both takeovers
+        _, total_takeover = repo.list_runs(s, outcome="takeover")
+        assert total_takeover == 2
+
+
 async def test_empty_dashboard_reports_no_data(manager) -> None:
     with get_session() as s:
         m = repo.dashboard_metrics(s)

@@ -216,19 +216,53 @@ export interface RunList {
   offset: number;
 }
 
-export async function getRuns(
-  opts: { limit?: number; offset?: number; archetype?: string; status?: string; outcome?: string } = {},
-  signal?: AbortSignal,
-): Promise<RunList> {
+export interface RunQuery {
+  limit?: number;
+  offset?: number;
+  archetype?: string;
+  status?: string;
+  outcome?: string;
+  q?: string;
+  createdAfter?: number;
+  createdBefore?: number;
+}
+
+export async function getRuns(opts: RunQuery = {}, signal?: AbortSignal): Promise<RunList> {
   const q = new URLSearchParams();
   if (opts.limit != null) q.set("limit", String(opts.limit));
   if (opts.offset != null) q.set("offset", String(opts.offset));
   if (opts.archetype) q.set("archetype", opts.archetype);
   if (opts.status) q.set("status", opts.status);
   if (opts.outcome) q.set("outcome", opts.outcome);
+  if (opts.q) q.set("q", opts.q);
+  if (opts.createdAfter != null) q.set("created_after", String(opts.createdAfter));
+  if (opts.createdBefore != null) q.set("created_before", String(opts.createdBefore));
   const qs = q.toString();
   const res = await fetch(`${ENGINE_URL}/runs${qs ? `?${qs}` : ""}`, { signal });
   return jsonOrThrow<RunList>(res);
+}
+
+export interface StepRecord {
+  id: number;
+  run_id: string;
+  seq: number;
+  kind: string;
+  summary: string;
+  attack_label: string | null;
+  technique_id: string | null;
+  tactic: string | null;
+  ts: number;
+  data: Record<string, unknown>;
+}
+
+export interface RunRecord {
+  run: RunListItem;
+  steps: StepRecord[];
+}
+
+export async function getRunRecord(runId: string, signal?: AbortSignal): Promise<RunRecord> {
+  const res = await fetch(`${ENGINE_URL}/runs/${runId}/record`, { signal });
+  return jsonOrThrow<RunRecord>(res);
 }
 
 export interface Finding {

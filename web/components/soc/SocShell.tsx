@@ -9,6 +9,8 @@ import type { ReactNode } from "react";
 
 const NAV: { href: string; label: string; icon: () => ReactNode }[] = [
   { href: "/app", label: "Dashboard", icon: GridIcon },
+  { href: "/app/attack-paths", label: "Attack Paths", icon: PathIcon },
+  { href: "/app/audit", label: "Audit", icon: AuditIcon },
   { href: "/archetypes", label: "Archetypes", icon: TargetIcon },
   { href: "/dual-fork", label: "Dual-Fork", icon: ForkIcon },
   { href: "/impact", label: "Impact", icon: ChartIcon },
@@ -110,6 +112,34 @@ function ChartIcon() {
   return (
     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden>
       <path d="M4 20V10M10 20V4M16 20v-7M22 20H2" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
+    </svg>
+  );
+}
+function PathIcon() {
+  return (
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden>
+      <circle cx="5" cy="6" r="2.2" stroke="currentColor" strokeWidth="1.6" />
+      <circle cx="19" cy="12" r="2.2" stroke="currentColor" strokeWidth="1.6" />
+      <circle cx="7" cy="19" r="2.2" stroke="currentColor" strokeWidth="1.6" />
+      <path
+        d="M7 6h6a3 3 0 0 1 3 3v1M17 13l-7 4.5"
+        stroke="currentColor"
+        strokeWidth="1.6"
+        strokeLinecap="round"
+      />
+    </svg>
+  );
+}
+function AuditIcon() {
+  return (
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden>
+      <rect x="5" y="3" width="14" height="18" rx="2" stroke="currentColor" strokeWidth="1.6" />
+      <path
+        d="M9 8h6M9 12h6M9 16h4"
+        stroke="currentColor"
+        strokeWidth="1.6"
+        strokeLinecap="round"
+      />
     </svg>
   );
 }
