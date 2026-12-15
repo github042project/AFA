@@ -8,5 +8,6 @@ RUN pip install --no-cache-dir .
 
 EXPOSE 8000 8001
 
-# Overridden per-service in docker-compose (replica vs engine API).
-CMD ["uvicorn", "afa.api.app:app", "--host", "0.0.0.0", "--port", "8000"]
+# Default: run replica + engine together in one container (for single-service
+# hosts like Render). docker-compose overrides `command` to split them.
+CMD ["python", "-m", "afa.serve"]

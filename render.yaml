@@ -1,0 +1,20 @@
+# Render Blueprint — one-click host for the AFA engine (replica + engine API in
+# one container). Deploy: Render Dashboard → New → Blueprint → connect this repo.
+# Free plan; the service sleeps after ~15 min idle and cold-starts on next hit.
+services:
+  - type: web
+    name: afa-engine
+    runtime: docker
+    dockerfilePath: engine/Dockerfile
+    dockerContext: engine
+    plan: free
+    region: oregon
+    healthCheckPath: /health
+    autoDeploy: true
+    envVars:
+      # Deterministic offline planner (no API key needed). Set to "anthropic"
+      # and add ANTHROPIC_API_KEY in the Render dashboard for LLM reasoning.
+      - key: AFA_LLM_PROVIDER
+        value: none
+      - key: AFA_AUDIT_DIR
+        value: /tmp/afa-audit
