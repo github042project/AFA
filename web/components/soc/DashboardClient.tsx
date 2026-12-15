@@ -5,6 +5,7 @@ import { type Dashboard, getDashboard } from "@/lib/engine";
 import { BarList, Donut, Gauge, Legend, TrendChart } from "./charts";
 import { archLabel, Panel, StatTile } from "./primitives";
 import { RunsTable } from "./RunsTable";
+import ThreatMap from "./ThreatMap";
 
 export default function DashboardClient() {
   const [data, setData] = useState<Dashboard | null>(null);
@@ -141,6 +142,10 @@ function Grid({ data }: { data: Dashboard }) {
           <TrendChart data={data.trend} />
         </Panel>
       </div>
+
+      <Panel title="Targeted countries · last 3 months">
+        <ThreatMap />
+      </Panel>
 
       <div className="grid gap-4 lg:grid-cols-2">
         <Panel title="Fraud archetype distribution">

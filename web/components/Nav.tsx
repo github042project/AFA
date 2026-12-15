@@ -20,6 +20,16 @@ function SoundIcon({ muted }: { muted: boolean }) {
     </svg>
   );
 }
+function GridIcon() {
+  return (
+    <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" strokeWidth="1.9" aria-hidden="true">
+      <rect x="3.5" y="3.5" width="7" height="7" rx="1.3" />
+      <rect x="13.5" y="3.5" width="7" height="7" rx="1.3" />
+      <rect x="3.5" y="13.5" width="7" height="7" rx="1.3" />
+      <rect x="13.5" y="13.5" width="7" height="7" rx="1.3" />
+    </svg>
+  );
+}
 function MenuIcon({ open }: { open: boolean }) {
   return (
     <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
@@ -75,7 +85,15 @@ export default function Nav() {
           })}
         </ul>
 
-        <div className="flex items-center gap-1">
+        <div className="flex items-center gap-1.5">
+          <Link
+            href="/app"
+            aria-current={isActive("/app") ? "page" : undefined}
+            className="inline-flex items-center gap-1.5 rounded-lg border border-def/40 bg-def/10 px-2.5 py-[7px] font-mono text-[12px] font-medium text-def transition-colors hover:bg-def/20 md:px-3 md:text-[13px]"
+          >
+            <GridIcon />
+            SOC Console
+          </Link>
           <button
             type="button"
             className={iconBtn}

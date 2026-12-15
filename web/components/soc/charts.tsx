@@ -126,10 +126,11 @@ export function Gauge({
   value: number | null;
   caption?: string;
 }) {
-  const R = 78;
+  const R = 80;
   const cx = 100;
   const cy = 100;
   const f = value == null ? 0 : Math.max(0, Math.min(100, value)) / 100;
+  const len = Math.PI * R;
   const tone =
     value == null
       ? "var(--muted)"
@@ -138,40 +139,57 @@ export function Gauge({
         : value >= 40
           ? "var(--warn)"
           : "var(--atk)";
+  const rating =
+    value == null ? "No data" : value >= 70 ? "Strong" : value >= 40 ? "Fair" : "Weak";
   const path = `M ${cx - R} ${cy} A ${R} ${R} 0 0 1 ${cx + R} ${cy}`;
-  const mx = cx + R * Math.cos(Math.PI * (1 - f));
-  const my = cy - R * Math.sin(Math.PI * (1 - f));
   return (
     <div className="flex flex-col items-center">
-      <svg viewBox="0 0 200 116" className="w-full max-w-[250px]" role="img">
+      <svg viewBox="0 0 200 118" className="w-full max-w-[240px]" role="img">
         <defs>
           <linearGradient id="afa-gauge" x1="0" y1="0" x2="1" y2="0">
             <stop offset="0%" stopColor="var(--atk)" />
-            <stop offset="50%" stopColor="var(--warn)" />
+            <stop offset="52%" stopColor="var(--warn)" />
             <stop offset="100%" stopColor="var(--safe)" />
           </linearGradient>
         </defs>
-        <path d={path} fill="none" stroke="var(--line)" strokeWidth={13} strokeLinecap="round" />
+        {/* full red→amber→green scale, shown faintly (reference look) */}
         <path
           d={path}
           fill="none"
           stroke="url(#afa-gauge)"
-          strokeWidth={13}
+          strokeWidth={16}
           strokeLinecap="round"
-          opacity={value == null ? 0.25 : 0.85}
+          opacity={0.26}
         />
-        {value != null ? (
-          <circle cx={mx} cy={my} r={7} fill="var(--bg)" stroke={tone} strokeWidth={3} />
-        ) : null}
+        {/* achieved value drawn bold on top */}
+        <path
+          d={path}
+          fill="none"
+          stroke="url(#afa-gauge)"
+          strokeWidth={16}
+          strokeLinecap="round"
+          strokeDasharray={`${f * len} ${len}`}
+          style={{ transition: "stroke-dasharray .7s var(--ease-out-soft)" }}
+        />
         <text
           x={cx}
-          y={88}
+          y={86}
           textAnchor="middle"
           fill={tone}
-          style={{ fontSize: 30, fontWeight: 700 }}
+          style={{ fontSize: 34, fontWeight: 700 }}
           className="tabular-nums"
         >
           {value == null ? "—" : `${Math.round(value)}%`}
+        </text>
+        <text
+          x={cx}
+          y={106}
+          textAnchor="middle"
+          fill={tone}
+          style={{ fontSize: 11, fontWeight: 600, letterSpacing: 1 }}
+          className="uppercase"
+        >
+          {rating}
         </text>
       </svg>
       {caption ? <div className="-mt-1 text-xs text-muted">{caption}</div> : null}

@@ -8,7 +8,7 @@ import {
   type RunRecord,
 } from "@/lib/engine";
 import { Panel, OutcomeChip, archLabel, relativeTime } from "./primitives";
-import { KillChainRail, StepTimeline } from "./KillChain";
+import { KillChainTopology, StepTimeline } from "./KillChain";
 import { StepDetail } from "./StepDetail";
 
 export default function AttackPathClient() {
@@ -103,11 +103,15 @@ export default function AttackPathClient() {
           </Panel>
 
           <div className="min-w-0 space-y-4">
-            <Panel title="Kill chain">
+            <Panel title="Kill chain · attack path">
               {record ? (
-                <KillChainRail steps={record.steps} />
+                <KillChainTopology
+                  steps={record.steps}
+                  outcome={record.run.outcome}
+                  onSelect={(s) => setSelectedSeq(s.seq)}
+                />
               ) : (
-                <div className="h-16 animate-pulse rounded-xl bg-white/5" />
+                <div className="h-44 animate-pulse rounded-xl bg-white/5" />
               )}
             </Panel>
             <div className="grid gap-4 lg:grid-cols-2">

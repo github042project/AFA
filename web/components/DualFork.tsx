@@ -1,5 +1,6 @@
 "use client";
 import { motion } from "framer-motion";
+import Link from "next/link";
 import TiltCard from "./TiltCard";
 
 export default function DualFork() {
@@ -27,9 +28,9 @@ export default function DualFork() {
                 Every proven attack forks instantly: a hardening rule for the enterprise, a personalized inoculation
                 drill for the subscriber. One finding, two outputs, zero delay.
               </p>
-              <a href="#archetypes" className="btn-ghost text-[11px]">
+              <Link href="/archetypes" className="btn-ghost text-[11px]">
                 Explore <span aria-hidden="true">›</span>
-              </a>
+              </Link>
             </div>
           </article>
         </TiltCard>

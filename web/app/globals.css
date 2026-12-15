@@ -76,39 +76,45 @@ body {
   border: 1px solid var(--line);
 }
 
-/* Translucent SOC backdrop: soft cyan/blue glows over the base, like the ref dashboard. */
+/* Translucent SOC backdrop: a deep teal field with brighter teal/emerald glows,
+   so the glass panels on top actually read as translucent (ref dashboard look). */
 @utility soc-surface {
   background:
-    radial-gradient(900px 440px at 16% -12%, rgba(34, 211, 238, 0.1), transparent 60%),
-    radial-gradient(760px 420px at 102% -4%, rgba(59, 130, 246, 0.08), transparent 55%),
-    radial-gradient(680px 520px at 60% 120%, rgba(52, 211, 153, 0.06), transparent 60%),
-    var(--bg);
+    radial-gradient(1100px 620px at 10% -14%, rgba(28, 118, 118, 0.6), transparent 58%),
+    radial-gradient(1000px 680px at 108% -6%, rgba(16, 92, 104, 0.52), transparent 55%),
+    radial-gradient(900px 760px at 52% 122%, rgba(20, 108, 92, 0.42), transparent 60%),
+    linear-gradient(180deg, #07171d, #04090e 70%);
 }
 
-/* Glassier card: inset top highlight + depth, for SOC panels and tiles. */
+/* Glassier card: translucent so the teal field shows through, inset highlight + depth. */
 @utility glass-card {
   position: relative;
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.035), rgba(255, 255, 255, 0) 42%),
-    var(--glass);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
-  border: 1px solid var(--line);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 8px 24px -16px rgba(0, 0, 0, 0.7);
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.05), rgba(255, 255, 255, 0.01) 46%),
+    rgba(10, 20, 28, 0.44);
+  backdrop-filter: blur(16px) saturate(1.1);
+  -webkit-backdrop-filter: blur(16px) saturate(1.1);
+  border: 1px solid rgba(150, 180, 200, 0.16);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.08),
+    0 10px 30px -18px rgba(0, 0, 0, 0.8);
 }
 
-/* Hover affordance: subtle lift + cyan edge glow. Pairs with glass-card. */
+/* Hover affordance: clear lift + cyan edge glow + brightened border. Pairs with glass-card. */
 @utility hover-lift {
   transition:
-    transform 0.25s var(--ease-out-soft),
-    box-shadow 0.25s var(--ease-out-soft),
-    border-color 0.25s var(--ease-out-soft);
+    transform 0.22s var(--ease-out-soft),
+    box-shadow 0.22s var(--ease-out-soft),
+    border-color 0.22s var(--ease-out-soft),
+    background 0.22s var(--ease-out-soft);
   &:hover {
-    transform: translateY(-2px);
-    border-color: rgba(34, 211, 238, 0.3);
+    transform: translateY(-3px);
+    border-color: rgba(34, 211, 238, 0.5);
+    background: linear-gradient(180deg, rgba(34, 211, 238, 0.06), rgba(255, 255, 255, 0.01) 46%),
+      rgba(12, 24, 32, 0.52);
     box-shadow:
-      inset 0 1px 0 rgba(255, 255, 255, 0.08),
-      0 14px 34px -16px rgba(0, 0, 0, 0.75),
-      0 0 0 1px rgba(34, 211, 238, 0.07);
+      inset 0 1px 0 rgba(255, 255, 255, 0.1),
+      0 20px 44px -18px rgba(0, 0, 0, 0.85),
+      0 0 22px -4px rgba(34, 211, 238, 0.22);
   }
 }
 @utility glass-2 {
@@ -152,6 +158,58 @@ body {
     background: rgba(34, 211, 238, 0.08);
     border-color: rgba(34, 211, 238, 0.4);
   }
+}
+
+/* ---------- topology kill-chain nodes ---------- */
+.topo-node {
+  transition: filter 0.2s var(--ease-out-soft);
+}
+.topo-click {
+  cursor: pointer;
+}
+.topo-node:hover {
+  filter: brightness(1.35) drop-shadow(0 0 7px rgba(34, 211, 238, 0.45));
+}
+
+/* ---------- threat map: pulsing markers + flowing attack arcs ---------- */
+@keyframes afa-ping {
+  0% {
+    transform: scale(0.5);
+    opacity: 0.6;
+  }
+  80% {
+    opacity: 0;
+  }
+  100% {
+    transform: scale(2.4);
+    opacity: 0;
+  }
+}
+@keyframes afa-dash {
+  to {
+    stroke-dashoffset: -130;
+  }
+}
+.threat-ping {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: afa-ping 2.8s var(--ease-out-soft) infinite;
+}
+.threat-arc {
+  stroke-dasharray: 3 10;
+  animation: afa-dash 1.7s linear infinite;
+}
+@keyframes afa-glow {
+  0%,
+  100% {
+    opacity: 0.42;
+  }
+  50% {
+    opacity: 0.74;
+  }
+}
+.threat-country {
+  animation: afa-glow 2.9s ease-in-out infinite;
 }
 
 /* ---------- aurora blobs ---------- */
@@ -290,7 +348,10 @@ body {
   }
   .blob,
   .lift,
-  .pulse-dot {
+  .pulse-dot,
+  .threat-ping,
+  .threat-arc,
+  .threat-country {
     animation: none !important;
   }
   .lift {
