@@ -27,7 +27,7 @@ finds tomorrow's scam today, and forks every proven attack into a **company fix*
 <br/>
 <br/>
 
-<img src="docs/screenshots/landing.jpg" alt="AFA landing — Hunt the fraud first" width="600"/>
+<img src="docs/screenshots/landing.webp" alt="AFA landing — Hunt the fraud first" width="880"/>
 
 </div>
 
@@ -77,6 +77,14 @@ Scope allow-list + human gate + full audit aren't bolt-ons — they're the cente
 </tr>
 </table>
 
+<div align="center">
+
+<img src="docs/screenshots/dual-fork.png" alt="Dual-fork — company fix and customer shield from one proven chain" width="880"/>
+
+<em>One proven SIM-swap chain, forked live into a deploy-ready detection rule <strong>and</strong> a customer inoculation drill.</em>
+
+</div>
+
 ---
 
 ## 🖥️ The SOC Command Center
@@ -86,16 +94,16 @@ A full analyst console lives at [`/app`](https://afa-pearl.vercel.app/app) — r
 
 <div align="center">
 
-<img src="docs/screenshots/dashboard.jpg" alt="SOC Command Center dashboard — defence posture gauge and live KPIs" width="600"/>
+<img src="docs/screenshots/dashboard.png" alt="SOC Command Center dashboard — defence posture gauge, KPIs, and targeted-countries map" width="880"/>
 
-<em>Live dashboard — defence posture, outcome split, and KPIs, all from real run records.</em>
+<em>Live dashboard — defence-posture gauge, KPIs, outcome split, and the targeted-countries map, all from real run records.</em>
 
 <br/>
 <br/>
 
-<img src="docs/screenshots/threat-map.jpg" alt="Targeted countries map with per-crime filter" width="600"/>
+<img src="docs/screenshots/attack-paths.png" alt="Attack Path Explorer — kill chain and step timeline" width="880"/>
 
-<em>Targeted-countries map — modelled footprint lit by real last-90-day simulation volume, filterable per crime.</em>
+<em>Attack Path Explorer — every run replayed as a MITRE ATT&CK-tagged kill chain, step by step.</em>
 
 </div>
 
