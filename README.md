@@ -24,6 +24,11 @@ finds tomorrow's scam today, and forks every proven attack into a **company fix*
 ![Vercel](https://img.shields.io/badge/Vercel-000000?style=flat-square&logo=vercel&logoColor=white)
 ![Render](https://img.shields.io/badge/Render-46e3b7?style=flat-square&logo=render&logoColor=black)
 
+<br/>
+<br/>
+
+<img src="docs/screenshots/landing.jpg" alt="AFA landing — Hunt the fraud first" width="880"/>
+
 </div>
 
 ---
@@ -78,6 +83,21 @@ Scope allow-list + human gate + full audit aren't bolt-ons — they're the cente
 
 A full analyst console lives at [`/app`](https://afa-pearl.vercel.app/app) — reachable from the
 **SOC Console** button in the header on every page.
+
+<div align="center">
+
+<img src="docs/screenshots/dashboard.jpg" alt="SOC Command Center dashboard — defence posture gauge and live KPIs" width="880"/>
+
+<em>Live dashboard — defence posture, outcome split, and KPIs, all from real run records.</em>
+
+<br/>
+<br/>
+
+<img src="docs/screenshots/threat-map.jpg" alt="Targeted countries map with per-crime filter" width="880"/>
+
+<em>Targeted-countries map — modelled footprint lit by real last-90-day simulation volume, filterable per crime.</em>
+
+</div>
 
 | View | What it shows |
 |------|---------------|
