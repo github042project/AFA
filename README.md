@@ -27,7 +27,7 @@ finds tomorrow's scam today, and forks every proven attack into a **company fix*
 <br/>
 <br/>
 
-<img src="docs/screenshots/landing.jpg" alt="AFA landing — Hunt the fraud first" width="880"/>
+<img src="docs/screenshots/landing.jpg" alt="AFA landing — Hunt the fraud first" width="600"/>
 
 </div>
 
@@ -86,14 +86,14 @@ A full analyst console lives at [`/app`](https://afa-pearl.vercel.app/app) — r
 
 <div align="center">
 
-<img src="docs/screenshots/dashboard.jpg" alt="SOC Command Center dashboard — defence posture gauge and live KPIs" width="880"/>
+<img src="docs/screenshots/dashboard.jpg" alt="SOC Command Center dashboard — defence posture gauge and live KPIs" width="600"/>
 
 <em>Live dashboard — defence posture, outcome split, and KPIs, all from real run records.</em>
 
 <br/>
 <br/>
 
-<img src="docs/screenshots/threat-map.jpg" alt="Targeted countries map with per-crime filter" width="880"/>
+<img src="docs/screenshots/threat-map.jpg" alt="Targeted countries map with per-crime filter" width="600"/>
 
 <em>Targeted-countries map — modelled footprint lit by real last-90-day simulation volume, filterable per crime.</em>
 
